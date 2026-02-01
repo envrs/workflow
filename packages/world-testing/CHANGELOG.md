@@ -1,0 +1,458 @@
+# @workflow/world-testing
+
+## 4.0.1-beta.51
+
+### Patch Changes
+
+- Updated dependencies [[`5ba82ec`](https://github.com/vercel/workflow/commit/5ba82ec4b105d11538be6ad65449986eaf945916)]:
+  - @workflow/cli@4.0.1-beta.50
+  - workflow@4.0.1-beta.50
+
+## 4.0.1-beta.50
+
+### Patch Changes
+
+- Updated dependencies [[`714b233`](https://github.com/vercel/workflow/commit/714b23300561ede1532c894ae770225f260365cd)]:
+  - @workflow/cli@4.0.1-beta.49
+  - workflow@4.0.1-beta.49
+
+## 4.0.1-beta.49
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @workflow/cli@4.0.1-beta.48
+  - workflow@4.0.1-beta.48
+
+## 4.0.1-beta.48
+
+### Patch Changes
+
+- Updated dependencies [[`abdca8f`](https://github.com/vercel/workflow/commit/abdca8fd526f3c83c7da7b96a0522f9552e2bd2f)]:
+  - @workflow/cli@4.0.1-beta.47
+  - workflow@4.0.1-beta.47
+
+## 4.0.1-beta.47
+
+### Patch Changes
+
+- Updated dependencies [[`7906429`](https://github.com/vercel/workflow/commit/7906429541672049821ec8b74452c99868db6290)]:
+  - workflow@4.0.1-beta.46
+  - @workflow/cli@4.0.1-beta.46
+
+## 4.0.1-beta.46
+
+### Patch Changes
+
+- Updated dependencies [[`61fdb41`](https://github.com/vercel/workflow/commit/61fdb41e1b5cd52c7b23fa3c0f3fcaa50c4189ca), [`0aa835f`](https://github.com/vercel/workflow/commit/0aa835fe30d4d61e2d6dcde693d6fbb24be72c66), [`44dfafe`](https://github.com/vercel/workflow/commit/44dfafe3fcf0c5aa56beb86f6d428894b22d0b0c)]:
+  - @workflow/world@4.0.1-beta.13
+  - @workflow/cli@4.0.1-beta.45
+  - workflow@4.0.1-beta.45
+
+## 4.0.1-beta.45
+
+### Patch Changes
+
+- Updated dependencies [[`3fb57e1`](https://github.com/vercel/workflow/commit/3fb57e14c8bd3948599625bdf911b88db5842320)]:
+  - @workflow/cli@4.0.1-beta.44
+  - workflow@4.0.1-beta.44
+
+## 4.0.1-beta.44
+
+### Patch Changes
+
+- Updated dependencies [[`dd3db13`](https://github.com/vercel/workflow/commit/dd3db13d5498622284ed97c1a273d2942478b167), [`e7de61f`](https://github.com/vercel/workflow/commit/e7de61f8b88ad7c710208ef599872085fb7b6d32), [`05ecfbc`](https://github.com/vercel/workflow/commit/05ecfbcc11508defc7ccd0a8b67839eaef631e71)]:
+  - @workflow/world@4.0.1-beta.12
+  - @workflow/cli@4.0.1-beta.43
+  - workflow@4.0.1-beta.43
+
+## 4.0.1-beta.43
+
+### Patch Changes
+
+- Updated dependencies [[`01f59a3`](https://github.com/vercel/workflow/commit/01f59a3b960070e2e42804b259b6d789a9ea6789)]:
+  - workflow@4.0.1-beta.42
+  - @workflow/cli@4.0.1-beta.42
+
+## 4.0.1-beta.42
+
+### Patch Changes
+
+- Updated dependencies [[`1a305bf`](https://github.com/vercel/workflow/commit/1a305bf91876b714699b91c6ac73bcbafde670d0)]:
+  - @workflow/cli@4.0.1-beta.41
+  - workflow@4.0.1-beta.41
+
+## 4.0.1-beta.41
+
+### Patch Changes
+
+- [#712](https://github.com/vercel/workflow/pull/712) [`307f4b0`](https://github.com/vercel/workflow/commit/307f4b0e41277f6b32afbfa361d8c6ca1b3d7f6c) Thanks [@ijjk](https://github.com/ijjk)! - Revert lazy workflow and step discovery
+
+- Updated dependencies [[`307f4b0`](https://github.com/vercel/workflow/commit/307f4b0e41277f6b32afbfa361d8c6ca1b3d7f6c)]:
+  - workflow@4.0.1-beta.40
+  - @workflow/cli@4.0.1-beta.40
+
+## 4.0.1-beta.40
+
+### Patch Changes
+
+- Updated dependencies []:
+  - workflow@4.0.1-beta.39
+  - @workflow/cli@4.0.1-beta.39
+
+## 4.0.1-beta.39
+
+### Patch Changes
+
+- Updated dependencies [[`80955e7`](https://github.com/vercel/workflow/commit/80955e7212b38237710249f7ac3c17fb55cae49b)]:
+  - @workflow/cli@4.0.1-beta.38
+  - workflow@4.0.1-beta.38
+
+## 4.0.1-beta.38
+
+### Patch Changes
+
+- Updated dependencies [[`e3f0390`](https://github.com/vercel/workflow/commit/e3f0390469b15f54dee7aa9faf753cb7847a60c6)]:
+  - @workflow/world@4.0.1-beta.11
+  - @workflow/cli@4.0.1-beta.37
+  - workflow@4.0.1-beta.37
+
+## 4.0.1-beta.37
+
+### Patch Changes
+
+- Updated dependencies [[`8ba8b6b`](https://github.com/vercel/workflow/commit/8ba8b6be6b62c549bd6743a1e5eb96feee93b4d5), [`0cf0ac3`](https://github.com/vercel/workflow/commit/0cf0ac32114bcdfa49319d27c2ce98da516690f1), [`c059cf6`](https://github.com/vercel/workflow/commit/c059cf6fcd0988b380f66dfa0f2bb85a19cc4063)]:
+  - workflow@4.0.1-beta.36
+  - @workflow/cli@4.0.1-beta.36
+
+## 4.0.1-beta.36
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @workflow/cli@4.0.1-beta.35
+  - workflow@4.0.1-beta.35
+
+## 4.0.1-beta.35
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @workflow/cli@4.0.1-beta.34
+  - workflow@4.0.1-beta.34
+
+## 4.0.1-beta.34
+
+### Patch Changes
+
+- Updated dependencies [[`4bdd3e5`](https://github.com/vercel/workflow/commit/4bdd3e5086a51a46898cca774533019d3ace77b3)]:
+  - @workflow/cli@4.0.1-beta.33
+  - workflow@4.0.1-beta.33
+
+## 4.0.1-beta.33
+
+### Patch Changes
+
+- Updated dependencies [[`deaf019`](https://github.com/vercel/workflow/commit/deaf0193e91ea7a24d2423a813b64f51faa681e3)]:
+  - @workflow/cli@4.0.1-beta.32
+  - workflow@4.0.1-beta.32
+
+## 4.0.1-beta.32
+
+### Patch Changes
+
+- Updated dependencies []:
+  - workflow@4.0.1-beta.31
+  - @workflow/cli@4.0.1-beta.31
+
+## 4.0.1-beta.31
+
+### Patch Changes
+
+- Updated dependencies []:
+  - workflow@4.0.1-beta.30
+  - @workflow/cli@4.0.1-beta.30
+
+## 4.0.1-beta.30
+
+### Patch Changes
+
+- Updated dependencies [[`161c54c`](https://github.com/vercel/workflow/commit/161c54ca13e0c36220640e656b7abe4ff282dbb0), [`c82b467`](https://github.com/vercel/workflow/commit/c82b46720cf6284f3c7e3ded107e1d8321f6e705)]:
+  - @workflow/cli@4.0.1-beta.29
+  - @workflow/world@4.0.1-beta.10
+  - workflow@4.0.1-beta.29
+
+## 4.0.1-beta.29
+
+### Patch Changes
+
+- Updated dependencies [57a2c32]
+  - @workflow/world@4.0.1-beta.9
+  - @workflow/cli@4.0.1-beta.28
+  - workflow@4.0.1-beta.28
+
+## 4.0.1-beta.28
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.27
+- workflow@4.0.1-beta.27
+
+## 4.0.1-beta.27
+
+### Patch Changes
+
+- workflow@4.0.1-beta.26
+- @workflow/cli@4.0.1-beta.26
+
+## 4.0.1-beta.26
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.25
+- workflow@4.0.1-beta.25
+
+## 4.0.1-beta.25
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.24
+- workflow@4.0.1-beta.24
+
+## 4.0.1-beta.24
+
+### Patch Changes
+
+- 8d4562e: Rename leftover references to "embedded world" to be "local world"
+- Updated dependencies [1ac5592]
+- Updated dependencies [10c5b91]
+- Updated dependencies [bdde1bd]
+- Updated dependencies [8d4562e]
+  - workflow@4.0.1-beta.23
+  - @workflow/world@4.0.1-beta.8
+  - @workflow/cli@4.0.1-beta.23
+
+## 4.0.1-beta.23
+
+### Patch Changes
+
+- Updated dependencies [fb9fd0f]
+- Updated dependencies [6dd1750]
+  - @workflow/world@4.0.1-beta.7
+  - workflow@4.0.1-beta.22
+  - @workflow/cli@4.0.1-beta.22
+
+## 4.0.1-beta.22
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.21
+- workflow@4.0.1-beta.21
+
+## 4.0.1-beta.21
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.20
+- workflow@4.0.1-beta.20
+
+## 4.0.1-beta.20
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.19
+- workflow@4.0.1-beta.19
+
+## 4.0.1-beta.19
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.18
+- workflow@4.0.1-beta.18
+
+## 4.0.1-beta.18
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.17
+- workflow@4.0.1-beta.17
+
+## 4.0.1-beta.17
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.16
+- workflow@4.0.1-beta.16
+
+## 4.0.1-beta.16
+
+### Patch Changes
+
+- Updated dependencies [4b70739]
+  - @workflow/world@4.0.1-beta.6
+  - @workflow/cli@4.0.1-beta.15
+  - workflow@4.0.1-beta.15
+
+## 4.0.1-beta.15
+
+### Patch Changes
+
+- b97b6bf: Lock all dependencies in our packages
+- Updated dependencies [b97b6bf]
+- Updated dependencies [6419962]
+- Updated dependencies [9335026]
+- Updated dependencies [00b0bb9]
+  - workflow@4.0.1-beta.14
+  - @workflow/cli@4.0.1-beta.14
+  - @workflow/world@4.0.1-beta.5
+
+## 4.0.1-beta.14
+
+### Patch Changes
+
+- Updated dependencies [11469d8]
+- Updated dependencies [00efdfb]
+- Updated dependencies [94d46d4]
+  - @workflow/cli@4.0.1-beta.13
+  - workflow@4.0.1-beta.13
+
+## 4.0.1-beta.13
+
+### Patch Changes
+
+- Updated dependencies [fb8153b]
+  - workflow@4.0.1-beta.12
+  - @workflow/cli@4.0.1-beta.12
+
+## 4.0.1-beta.12
+
+### Patch Changes
+
+- workflow@4.0.1-beta.11
+- @workflow/cli@4.0.1-beta.11
+
+## 4.0.1-beta.11
+
+### Patch Changes
+
+- Updated dependencies [03faac1]
+- Updated dependencies [d71da4a]
+  - @workflow/cli@4.0.1-beta.10
+  - workflow@4.0.1-beta.10
+
+## 4.0.1-beta.10
+
+### Patch Changes
+
+- Updated dependencies [4a821fc]
+- Updated dependencies [8a24093]
+  - @workflow/cli@4.0.1-beta.9
+  - workflow@4.0.1-beta.9
+
+## 4.0.1-beta.9
+
+### Patch Changes
+
+- Updated dependencies [a09a3ea]
+- Updated dependencies [652485a]
+- Updated dependencies [4585222]
+- Updated dependencies [10bfd4a]
+- Updated dependencies [5dfa4eb]
+- Updated dependencies [05714f7]
+- Updated dependencies [bf54a7b]
+- Updated dependencies [f563585]
+  - @workflow/cli@4.0.1-beta.8
+  - workflow@4.0.1-beta.8
+
+## 4.0.1-beta.8
+
+### Patch Changes
+
+- f973954: Update license to Apache 2.0
+- Updated dependencies [f973954]
+- Updated dependencies [a3326a2]
+- Updated dependencies [fcadd7b]
+  - workflow@4.0.1-beta.7
+  - @workflow/world@4.0.1-beta.4
+  - @workflow/cli@4.0.1-beta.7
+
+## 4.0.1-beta.7
+
+### Patch Changes
+
+- Updated dependencies [20d51f0]
+- Updated dependencies [70be894]
+  - @workflow/world@4.0.1-beta.3
+  - workflow@4.0.1-beta.6
+  - @workflow/cli@4.0.1-beta.6
+
+## 4.0.1-beta.6
+
+### Patch Changes
+
+- Updated dependencies [0f845af]
+  - @workflow/cli@4.0.1-beta.5
+  - workflow@4.0.1-beta.5
+
+## 4.0.1-beta.5
+
+### Patch Changes
+
+- 392c12d: Only include built files in dist in the published package
+
+## 4.0.1-beta.4
+
+### Patch Changes
+
+- Updated dependencies [66332f2]
+- Updated dependencies [dbf2207]
+  - @workflow/cli@4.0.1-beta.4
+  - workflow@4.0.1-beta.4
+
+## 4.0.1-beta.3
+
+### Patch Changes
+
+- Updated dependencies [d3a4ed3]
+- Updated dependencies [d3a4ed3]
+- Updated dependencies [dfdb280]
+- Updated dependencies [7dad974]
+- Updated dependencies [7868434]
+- Updated dependencies [d3a4ed3]
+  - @workflow/world@4.0.1-beta.2
+  - @workflow/cli@4.0.1-beta.3
+  - workflow@4.0.1-beta.3
+
+## 4.0.1-beta.2
+
+### Patch Changes
+
+- Updated dependencies [f5f171f]
+  - @workflow/cli@4.0.1-beta.2
+  - workflow@4.0.1-beta.2
+
+## 4.0.1-beta.1
+
+### Patch Changes
+
+- 1408293: Add "description" field to `package.json` file
+- e46294f: Add "license" and "repository" fields to `package.json` file
+- Updated dependencies [57ebfcb]
+- Updated dependencies [1408293]
+- Updated dependencies [cea8530]
+- Updated dependencies [8196cd9]
+- Updated dependencies [8422a32]
+- Updated dependencies [e46294f]
+  - @workflow/cli@4.0.1-beta.1
+  - workflow@4.0.1-beta.1
+  - @workflow/world@4.0.1-beta.1
+
+## 4.0.1-beta.0
+
+### Patch Changes
+
+- fcf63d0: Initial publish
+- Updated dependencies [fcf63d0]
+  - workflow@4.0.1-beta.0
+  - @workflow/world@4.0.1-beta.0
+  - @workflow/cli@4.0.1-beta.0

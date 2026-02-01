@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "introduction",
+    "---",
+    "getting-started",
+    "foundations",
+    "how-it-works",
+    "observability",
+    "ai",
+    "deploying",
+    "errors",
+    "api-reference"
+  ]
+}

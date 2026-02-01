@@ -1,0 +1,1459 @@
+import { withResolvers } from '@workflow/utils';
+import fs from 'fs';
+import path from 'path';
+import { afterAll, assert, describe, expect, test } from 'vitest';
+import { dehydrateWorkflowArguments } from '../src/serialization';
+import {
+  cliHealthJson,
+  cliInspectJson,
+  getProtectionBypassHeaders,
+  hasStepSourceMaps,
+  hasWorkflowSourceMaps,
+} from './utils';
+
+const deploymentUrl = process.env.DEPLOYMENT_URL;
+if (!deploymentUrl) {
+  throw new Error('`DEPLOYMENT_URL` environment variable is not set');
+}
+
+// Collect runIds for observability links (Vercel world only)
+const collectedRunIds: {
+  testName: string;
+  runId: string;
+  timestamp: string;
+}[] = [];
+
+function getE2EMetadataPath() {
+  const appName = process.env.APP_NAME || 'unknown';
+  // Detect if this is a Vercel deployment
+  const isVercel = !!process.env.WORKFLOW_VERCEL_ENV;
+  const backend = isVercel ? 'vercel' : 'local';
+  return path.resolve(process.cwd(), `e2e-metadata-${appName}-${backend}.json`);
+}
+
+function writeE2EMetadata() {
+  // Only write metadata for Vercel tests
+  if (!process.env.WORKFLOW_VERCEL_ENV) return;
+
+  const metadata = {
+    runIds: collectedRunIds,
+    vercel: {
+      projectSlug: process.env.WORKFLOW_VERCEL_PROJECT_SLUG,
+      environment: process.env.WORKFLOW_VERCEL_ENV,
+      teamSlug: 'vercel-labs',
+    },
+  };
+
+  fs.writeFileSync(getE2EMetadataPath(), JSON.stringify(metadata, null, 2));
+}
+
+async function triggerWorkflow(
+  workflow: string | { workflowFile: string; workflowFn: string },
+  args: any[],
+  options?: { usePagesRouter?: boolean }
+): Promise<{ runId: string }> {
+  const endpoint = options?.usePagesRouter
+    ? '/api/trigger-pages'
+    : '/api/trigger';
+  const url = new URL(endpoint, deploymentUrl);
+  const workflowFn =
+    typeof workflow === 'string' ? workflow : workflow.workflowFn;
+  const workflowFile =
+    typeof workflow === 'string'
+      ? 'workflows/99_e2e.ts'
+      : workflow.workflowFile;
+
+  url.searchParams.set('workflowFile', workflowFile);
+  url.searchParams.set('workflowFn', workflowFn);
+
+  const ops: Promise<void>[] = [];
+  const { promise: runIdPromise, resolve: resolveRunId } =
+    withResolvers<string>();
+  const dehydratedArgs = dehydrateWorkflowArguments(args, ops, runIdPromise);
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      ...getProtectionBypassHeaders(),
+      'Content-Type': 'application/octet-stream',
+    },
+    body: dehydratedArgs.buffer as BodyInit,
+  });
+  if (!res.ok) {
+    throw new Error(
+      `Failed to trigger workflow: ${res.url} ${
+        res.status
+      }: ${await res.text()}`
+    );
+  }
+  const run = await res.json();
+  resolveRunId(run.runId);
+
+  // Collect runId for observability links (Vercel world only)
+  if (process.env.WORKFLOW_VERCEL_ENV) {
+    const testName = expect.getState().currentTestName || workflowFn;
+    collectedRunIds.push({
+      testName,
+      runId: run.runId,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  // Resolve and wait for any stream operations
+  await Promise.all(ops);
+
+  return run;
+}
+
+async function getWorkflowReturnValue(runId: string) {
+  // We need to poll the GET endpoint until the workflow run is completed.
+  // TODO: make this more efficient when we add subscription support.
+  while (true) {
+    const url = new URL('/api/trigger', deploymentUrl);
+    url.searchParams.set('runId', runId);
+
+    const res = await fetch(url, { headers: getProtectionBypassHeaders() });
+
+    if (res.status === 202) {
+      // Workflow run is still running, so we need to wait and poll again
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+      continue;
+    }
+    const contentType = res.headers.get('Content-Type');
+
+    if (contentType?.includes('application/json')) {
+      return await res.json();
+    }
+
+    if (contentType?.includes('application/octet-stream')) {
+      return res.body;
+    }
+
+    throw new Error(`Unexpected content type: ${contentType}`);
+  }
+}
+
+// NOTE: Temporarily disabling concurrent tests to avoid flakiness.
+// TODO: Re-enable concurrent tests after conf when we have more time to investigate.
+describe('e2e', () => {
+  // Write E2E metadata file with runIds for observability links
+  afterAll(() => {
+    writeE2EMetadata();
+  });
+
+  test.each([
+    {
+      workflowFile: 'workflows/99_e2e.ts',
+      workflowFn: 'addTenWorkflow',
+    },
+    {
+      workflowFile: 'workflows/98_duplicate_case.ts',
+      workflowFn: 'addTenWorkflow',
+    },
+  ])('addTenWorkflow', { timeout: 60_000 }, async (workflow) => {
+    const run = await triggerWorkflow(workflow, [123]);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toBe(133);
+
+    const { json } = await cliInspectJson(`runs ${run.runId} --withData`);
+    expect(json).toMatchObject({
+      runId: run.runId,
+      workflowName: expect.any(String),
+      status: 'completed',
+      input: [123],
+      output: 133,
+    });
+    // In local vs. vercel backends, the workflow name is different, so we check for either,
+    // since this test runs against both. Also different workbenches have different directory structures.
+    expect(json.workflowName).toBeOneOf([
+      `workflow//example/${workflow.workflowFile}//${workflow.workflowFn}`,
+      `workflow//${workflow.workflowFile}//${workflow.workflowFn}`,
+      `workflow//src/${workflow.workflowFile}//${workflow.workflowFn}`,
+    ]);
+  });
+
+  const isNext = process.env.APP_NAME?.includes('nextjs');
+  const isLocal = deploymentUrl.includes('localhost');
+  // only works with framework that transpiles react and
+  // doesn't work on Vercel due to eval hack so react isn't
+  // bundled in function
+  const shouldSkipReactRenderTest = !(isNext && isLocal);
+
+  test.skipIf(shouldSkipReactRenderTest)(
+    'should work with react rendering in step',
+    async () => {
+      const run = await triggerWorkflow(
+        {
+          workflowFile: 'workflows/8_react_render.tsx',
+          workflowFn: 'reactWorkflow',
+        },
+        []
+      );
+      const returnValue = await getWorkflowReturnValue(run.runId);
+      expect(returnValue).toBe('<div>hello world <!-- -->2</div>');
+    }
+  );
+
+  test('promiseAllWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('promiseAllWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toBe('ABC');
+  });
+
+  test('promiseRaceWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('promiseRaceWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toBe('B');
+  });
+
+  test('promiseAnyWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('promiseAnyWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toBe('B');
+  });
+
+  test('readableStreamWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('readableStreamWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toBeInstanceOf(ReadableStream);
+
+    const decoder = new TextDecoder();
+    let contents = '';
+    for await (const chunk of returnValue) {
+      const text = decoder.decode(chunk, { stream: true });
+      contents += text;
+    }
+    expect(contents).toBe('0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n');
+  });
+
+  test('hookWorkflow', { timeout: 60_000 }, async () => {
+    const token = Math.random().toString(36).slice(2);
+    const customData = Math.random().toString(36).slice(2);
+
+    const run = await triggerWorkflow('hookWorkflow', [token, customData]);
+
+    // Wait a few seconds so that the webhook is registered.
+    // TODO: make this more efficient when we add subscription support.
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+
+    const hookUrl = new URL('/api/hook', deploymentUrl);
+
+    let res = await fetch(hookUrl, {
+      method: 'POST',
+      headers: getProtectionBypassHeaders(),
+      body: JSON.stringify({ token, data: { message: 'one' } }),
+    });
+    expect(res.status).toBe(200);
+    let body = await res.json();
+    expect(body.runId).toBe(run.runId);
+
+    // Invalid token test
+    res = await fetch(hookUrl, {
+      method: 'POST',
+      headers: getProtectionBypassHeaders(),
+      body: JSON.stringify({ token: 'invalid' }),
+    });
+    // NOTE: For Nitro apps (Vite, Hono, etc.) in dev mode, status 404 does some
+    // unexpected stuff and could return a Vite SPA fallback or can cause a Hono route to hang.
+    // This is because Nitro passes the 404 requests to the dev server to handle.
+    expect(res.status).toBeOneOf([404, 422]);
+    body = await res.json();
+    expect(body).toBeNull();
+
+    res = await fetch(hookUrl, {
+      method: 'POST',
+      headers: getProtectionBypassHeaders(),
+      body: JSON.stringify({ token, data: { message: 'two' } }),
+    });
+    expect(res.status).toBe(200);
+    body = await res.json();
+    expect(body.runId).toBe(run.runId);
+
+    res = await fetch(hookUrl, {
+      method: 'POST',
+      headers: getProtectionBypassHeaders(),
+      body: JSON.stringify({ token, data: { message: 'three', done: true } }),
+    });
+    expect(res.status).toBe(200);
+    body = await res.json();
+    expect(body.runId).toBe(run.runId);
+
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toBeInstanceOf(Array);
+    expect(returnValue.length).toBe(3);
+    expect(returnValue[0].message).toBe('one');
+    expect(returnValue[0].customData).toBe(customData);
+    expect(returnValue[0].done).toBeUndefined();
+    expect(returnValue[1].message).toBe('two');
+    expect(returnValue[1].customData).toBe(customData);
+    expect(returnValue[1].done).toBeUndefined();
+    expect(returnValue[2].message).toBe('three');
+    expect(returnValue[2].customData).toBe(customData);
+    expect(returnValue[2].done).toBe(true);
+  });
+
+  test('webhookWorkflow', { timeout: 60_000 }, async () => {
+    const token = Math.random().toString(36).slice(2);
+    const token2 = Math.random().toString(36).slice(2);
+    const token3 = Math.random().toString(36).slice(2);
+
+    const run = await triggerWorkflow('webhookWorkflow', [
+      token,
+      token2,
+      token3,
+    ]);
+
+    // Wait a few seconds so that the webhooks are registered.
+    // TODO: make this more efficient when we add subscription support.
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+
+    // Webhook with default response
+    const res = await fetch(
+      new URL(
+        `/.well-known/workflow/v1/webhook/${encodeURIComponent(token)}`,
+        deploymentUrl
+      ),
+      {
+        method: 'POST',
+        headers: getProtectionBypassHeaders(),
+        body: JSON.stringify({ message: 'one' }),
+      }
+    );
+    expect(res.status).toBe(202);
+    const body = await res.text();
+    expect(body).toBe('');
+
+    // Webhook with static response
+    const res2 = await fetch(
+      new URL(
+        `/.well-known/workflow/v1/webhook/${encodeURIComponent(token2)}`,
+        deploymentUrl
+      ),
+      {
+        method: 'POST',
+        headers: getProtectionBypassHeaders(),
+        body: JSON.stringify({ message: 'two' }),
+      }
+    );
+    expect(res2.status).toBe(402);
+    const body2 = await res2.text();
+    expect(body2).toBe('Hello from static response!');
+
+    // Webhook with manual response
+    const res3 = await fetch(
+      new URL(
+        `/.well-known/workflow/v1/webhook/${encodeURIComponent(token3)}`,
+        deploymentUrl
+      ),
+      {
+        method: 'POST',
+        headers: getProtectionBypassHeaders(),
+        body: JSON.stringify({ message: 'three' }),
+      }
+    );
+    expect(res3.status).toBe(200);
+    const body3 = await res3.text();
+    expect(body3).toBe('Hello from webhook!');
+
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toHaveLength(3);
+    expect(returnValue[0].url).toBe(
+      new URL(
+        `/.well-known/workflow/v1/webhook/${encodeURIComponent(token)}`,
+        deploymentUrl
+      ).href
+    );
+    expect(returnValue[0].method).toBe('POST');
+    expect(returnValue[0].body).toBe('{"message":"one"}');
+
+    expect(returnValue[1].url).toBe(
+      new URL(
+        `/.well-known/workflow/v1/webhook/${encodeURIComponent(token2)}`,
+        deploymentUrl
+      ).href
+    );
+    expect(returnValue[1].method).toBe('POST');
+    expect(returnValue[1].body).toBe('{"message":"two"}');
+
+    expect(returnValue[2].url).toBe(
+      new URL(
+        `/.well-known/workflow/v1/webhook/${encodeURIComponent(token3)}`,
+        deploymentUrl
+      ).href
+    );
+    expect(returnValue[2].method).toBe('POST');
+    expect(returnValue[2].body).toBe('{"message":"three"}');
+  });
+
+  test('webhook route with invalid token', { timeout: 60_000 }, async () => {
+    const invalidWebhookUrl = new URL(
+      `/.well-known/workflow/v1/webhook/${encodeURIComponent('invalid')}`,
+      deploymentUrl
+    );
+    const res = await fetch(invalidWebhookUrl, {
+      method: 'POST',
+      headers: getProtectionBypassHeaders(),
+      body: JSON.stringify({}),
+    });
+    expect(res.status).toBe(404);
+    const body = await res.text();
+    expect(body).toBe('');
+  });
+
+  test('sleepingWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('sleepingWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue.startTime).toBeLessThan(returnValue.endTime);
+    expect(returnValue.endTime - returnValue.startTime).toBeGreaterThan(9999);
+  });
+
+  test('nullByteWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('nullByteWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toBe('null byte \0');
+  });
+
+  test('workflowAndStepMetadataWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('workflowAndStepMetadataWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+
+    expect(returnValue).toHaveProperty('workflowMetadata');
+    expect(returnValue).toHaveProperty('stepMetadata');
+    expect(returnValue).toHaveProperty('innerWorkflowMetadata');
+
+    // workflow and context
+
+    expect(returnValue.workflowMetadata).toStrictEqual(
+      returnValue.innerWorkflowMetadata
+    );
+
+    // workflow context should have workflowRunId and stepMetadata shouldn't
+    expect(returnValue.workflowMetadata.workflowRunId).toBe(run.runId);
+    expect(returnValue.innerWorkflowMetadata.workflowRunId).toBe(run.runId);
+    expect(returnValue.stepMetadata.workflowRunId).toBeUndefined();
+
+    // workflow context should have workflowStartedAt and stepMetadata shouldn't
+    expect(typeof returnValue.workflowMetadata.workflowStartedAt).toBe(
+      'string'
+    );
+    expect(typeof returnValue.innerWorkflowMetadata.workflowStartedAt).toBe(
+      'string'
+    );
+    expect(returnValue.innerWorkflowMetadata.workflowStartedAt).toBe(
+      returnValue.workflowMetadata.workflowStartedAt
+    );
+    expect(returnValue.stepMetadata.workflowStartedAt).toBeUndefined();
+
+    // workflow context should have url and stepMetadata shouldn't
+    expect(typeof returnValue.workflowMetadata.url).toBe('string');
+    expect(typeof returnValue.innerWorkflowMetadata.url).toBe('string');
+    expect(returnValue.innerWorkflowMetadata.url).toBe(
+      returnValue.workflowMetadata.url
+    );
+    expect(returnValue.stepMetadata.url).toBeUndefined();
+
+    // workflow context shouldn't have stepId, stepStartedAt, or attempt
+    expect(returnValue.workflowMetadata.stepId).toBeUndefined();
+    expect(returnValue.workflowMetadata.stepStartedAt).toBeUndefined();
+    expect(returnValue.workflowMetadata.attempt).toBeUndefined();
+
+    // step context
+
+    // Attempt should be atleast 1
+    expect(returnValue.stepMetadata.attempt).toBeGreaterThanOrEqual(1);
+
+    // stepStartedAt should be a Date
+    expect(typeof returnValue.stepMetadata.stepStartedAt).toBe('string');
+  });
+
+  test('outputStreamWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('outputStreamWorkflow', []);
+    const stream = await fetch(
+      `${deploymentUrl}/api/trigger?runId=${run.runId}&output-stream=1`,
+      { headers: getProtectionBypassHeaders() }
+    );
+    const namedStream = await fetch(
+      `${deploymentUrl}/api/trigger?runId=${run.runId}&output-stream=test`,
+      { headers: getProtectionBypassHeaders() }
+    );
+    const textDecoderStream = new TextDecoderStream();
+    stream.body?.pipeThrough(textDecoderStream);
+    const reader = textDecoderStream.readable.getReader();
+
+    const namedTextDecoderStream = new TextDecoderStream();
+    namedStream.body?.pipeThrough(namedTextDecoderStream);
+    const namedReader = namedTextDecoderStream.readable.getReader();
+
+    const r1 = await reader.read();
+    assert(r1.value);
+    const chunk1 = JSON.parse(r1.value);
+    const binaryData = Buffer.from(chunk1.data, 'base64');
+    expect(binaryData.toString()).toEqual('Hello, world!');
+
+    const r1Named = await namedReader.read();
+    assert(r1Named.value);
+    const chunk1Named = JSON.parse(r1Named.value);
+    const binaryDataNamed = Buffer.from(chunk1Named.data, 'base64');
+    expect(binaryDataNamed.toString()).toEqual('Hello, named stream!');
+
+    const r2 = await reader.read();
+    assert(r2.value);
+    const chunk2 = JSON.parse(r2.value);
+    expect(chunk2).toEqual({ foo: 'test' });
+
+    const r2Named = await namedReader.read();
+    assert(r2Named.value);
+    const chunk2Named = JSON.parse(r2Named.value);
+    expect(chunk2Named).toEqual({ foo: 'bar' });
+
+    const r3 = await reader.read();
+    expect(r3.done).toBe(true);
+
+    const r3Named = await namedReader.read();
+    expect(r3Named.done).toBe(true);
+
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toEqual('done');
+  });
+
+  test(
+    'outputStreamInsideStepWorkflow - getWritable() called inside step functions',
+    { timeout: 60_000 },
+    async () => {
+      const run = await triggerWorkflow('outputStreamInsideStepWorkflow', []);
+      const stream = await fetch(
+        `${deploymentUrl}/api/trigger?runId=${run.runId}&output-stream=1`,
+        { headers: getProtectionBypassHeaders() }
+      );
+      const namedStream = await fetch(
+        `${deploymentUrl}/api/trigger?runId=${run.runId}&output-stream=step-ns`,
+        { headers: getProtectionBypassHeaders() }
+      );
+      const textDecoderStream = new TextDecoderStream();
+      stream.body?.pipeThrough(textDecoderStream);
+      const reader = textDecoderStream.readable.getReader();
+
+      const namedTextDecoderStream = new TextDecoderStream();
+      namedStream.body?.pipeThrough(namedTextDecoderStream);
+      const namedReader = namedTextDecoderStream.readable.getReader();
+
+      // First message from default stream
+      const r1 = await reader.read();
+      assert(r1.value);
+      const chunk1 = JSON.parse(r1.value);
+      const binaryData1 = Buffer.from(chunk1.data, 'base64');
+      expect(binaryData1.toString()).toEqual('Hello from step!');
+
+      // First message from named stream
+      const r1Named = await namedReader.read();
+      assert(r1Named.value);
+      const chunk1Named = JSON.parse(r1Named.value);
+      expect(chunk1Named).toEqual({
+        message: 'Hello from named stream in step!',
+      });
+
+      // Second message from default stream
+      const r2 = await reader.read();
+      assert(r2.value);
+      const chunk2 = JSON.parse(r2.value);
+      const binaryData2 = Buffer.from(chunk2.data, 'base64');
+      expect(binaryData2.toString()).toEqual('Second message');
+
+      // Second message from named stream
+      const r2Named = await namedReader.read();
+      assert(r2Named.value);
+      const chunk2Named = JSON.parse(r2Named.value);
+      expect(chunk2Named).toEqual({ counter: 42 });
+
+      // Verify streams are closed
+      const r3 = await reader.read();
+      expect(r3.done).toBe(true);
+
+      const r3Named = await namedReader.read();
+      expect(r3Named.done).toBe(true);
+
+      const returnValue = await getWorkflowReturnValue(run.runId);
+      expect(returnValue).toEqual('done');
+    }
+  );
+
+  test('fetchWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('fetchWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toMatchObject({
+      userId: 1,
+      id: 1,
+      title: 'delectus aut autem',
+      completed: false,
+    });
+  });
+
+  test('promiseRaceStressTestWorkflow', { timeout: 60_000 }, async () => {
+    const run = await triggerWorkflow('promiseRaceStressTestWorkflow', []);
+    const returnValue = await getWorkflowReturnValue(run.runId);
+    expect(returnValue).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  // ==================== ERROR HANDLING TESTS ====================
+  describe('error handling', () => {
+    describe('error propagation', () => {
+      describe('workflow errors', () => {
+        test(
+          'nested function calls preserve message and stack trace',
+          { timeout: 60_000 },
+          async () => {
+            const run = await triggerWorkflow('errorWorkflowNested', []);
+            const result = await getWorkflowReturnValue(run.runId);
+
+            expect(result.name).toBe('WorkflowRunFailedError');
+            expect(result.cause.message).toContain('Nested workflow error');
+
+            // Workflow source maps are not properly supported everywhere. Check the definition
+            // of hasWorkflowSourceMaps() to see where they are supported
+            if (hasWorkflowSourceMaps()) {
+              // Stack shows call chain: errorNested1 -> errorNested2 -> errorNested3
+              expect(result.cause.stack).toContain('errorNested1');
+              expect(result.cause.stack).toContain('errorNested2');
+              expect(result.cause.stack).toContain('errorNested3');
+              expect(result.cause.stack).toContain('errorWorkflowNested');
+              expect(result.cause.stack).toContain('99_e2e.ts');
+              expect(result.cause.stack).not.toContain('evalmachine');
+            }
+
+            const { json: runData } = await cliInspectJson(`runs ${run.runId}`);
+            expect(runData.status).toBe('failed');
+          }
+        );
+
+        test(
+          'cross-file imports preserve message and stack trace',
+          { timeout: 60_000 },
+          async () => {
+            const run = await triggerWorkflow('errorWorkflowCrossFile', []);
+            const result = await getWorkflowReturnValue(run.runId);
+
+            expect(result.name).toBe('WorkflowRunFailedError');
+            expect(result.cause.message).toContain(
+              'Error from imported helper module'
+            );
+
+            // Workflow source maps are not properly supported everywhere. Check the definition
+            // of hasWorkflowSourceMaps() to see where they are supported
+            if (hasWorkflowSourceMaps()) {
+              expect(result.cause.stack).toContain('throwError');
+              expect(result.cause.stack).toContain('callThrower');
+              expect(result.cause.stack).toContain('errorWorkflowCrossFile');
+              expect(result.cause.stack).toContain('helpers.ts');
+              expect(result.cause.stack).not.toContain('evalmachine');
+            }
+
+            const { json: runData } = await cliInspectJson(`runs ${run.runId}`);
+            expect(runData.status).toBe('failed');
+          }
+        );
+      });
+
+      describe('step errors', () => {
+        test(
+          'basic step error preserves message and stack trace',
+          { timeout: 60_000 },
+          async () => {
+            const run = await triggerWorkflow('errorStepBasic', []);
+            const result = await getWorkflowReturnValue(run.runId);
+
+            // Workflow catches the error and returns it
+            expect(result.caught).toBe(true);
+            expect(result.message).toContain('Step error message');
+            // Stack trace contains function name and source file
+            expect(result.stack).toContain('errorStepFn');
+            expect(result.stack).not.toContain('evalmachine');
+
+            // Source maps are not supported everyhwere. Check the definition
+            // of hasStepSourceMaps() to see where they are supported
+            if (hasStepSourceMaps()) {
+              expect(result.stack).toContain('99_e2e.ts');
+            } else {
+              expect(result.stack).not.toContain('99_e2e.ts');
+            }
+
+            // Verify step failed via CLI (--withData needed to resolve errorRef)
+            const { json: steps } = await cliInspectJson(
+              `steps --runId ${run.runId} --withData`
+            );
+            const failedStep = steps.find((s: any) =>
+              s.stepName.includes('errorStepFn')
+            );
+            expect(failedStep.status).toBe('failed');
+            expect(failedStep.error.message).toContain('Step error message');
+
+            // Step error also has function name and source file in stack
+            expect(failedStep.error.stack).toContain('errorStepFn');
+            expect(failedStep.error.stack).not.toContain('evalmachine');
+
+            // Source maps are not supported everyhwere. Check the definition
+            // of hasStepSourceMaps() to see where they are supported
+            if (hasStepSourceMaps()) {
+              expect(failedStep.error.stack).toContain('99_e2e.ts');
+            } else {
+              expect(failedStep.error.stack).not.toContain('99_e2e.ts');
+            }
+
+            // Workflow completed (error was caught)
+            const { json: runData } = await cliInspectJson(`runs ${run.runId}`);
+            expect(runData.status).toBe('completed');
+          }
+        );
+
+        test(
+          'cross-file step error preserves message and function names in stack',
+          { timeout: 60_000 },
+          async () => {
+            const run = await triggerWorkflow('errorStepCrossFile', []);
+            const result = await getWorkflowReturnValue(run.runId);
+
+            // Workflow catches the error and returns message + stack
+            expect(result.caught).toBe(true);
+            expect(result.message).toContain(
+              'Step error from imported helper module'
+            );
+            // Stack trace propagates to caught error with function names and source file
+            expect(result.stack).toContain('throwErrorFromStep');
+            expect(result.stack).toContain('stepThatThrowsFromHelper');
+            expect(result.stack).not.toContain('evalmachine');
+
+            // Source maps are not supported everyhwere. Check the definition
+            // of hasStepSourceMaps() to see where they are supported
+            if (hasStepSourceMaps()) {
+              expect(result.stack).toContain('helpers.ts');
+            } else {
+              expect(result.stack).not.toContain('helpers.ts');
+            }
+
+            // Verify step failed via CLI - same stack info available there too (--withData needed to resolve errorRef)
+            const { json: steps } = await cliInspectJson(
+              `steps --runId ${run.runId} --withData`
+            );
+            const failedStep = steps.find((s: any) =>
+              s.stepName.includes('stepThatThrowsFromHelper')
+            );
+            expect(failedStep.status).toBe('failed');
+            expect(failedStep.error.stack).toContain('throwErrorFromStep');
+            expect(failedStep.error.stack).toContain(
+              'stepThatThrowsFromHelper'
+            );
+            expect(failedStep.error.stack).not.toContain('evalmachine');
+            // Source maps are not supported everyhwere. Check the definition
+            // of hasStepSourceMaps() to see where they are supported
+            if (hasStepSourceMaps()) {
+              expect(failedStep.error.stack).toContain('helpers.ts');
+            } else {
+              expect(failedStep.error.stack).not.toContain('helpers.ts');
+            }
+
+            // Workflow completed (error was caught)
+            const { json: runData } = await cliInspectJson(`runs ${run.runId}`);
+            expect(runData.status).toBe('completed');
+          }
+        );
+      });
+    });
+
+    describe('retry behavior', () => {
+      test(
+        'regular Error retries until success',
+        { timeout: 60_000 },
+        async () => {
+          const run = await triggerWorkflow('errorRetrySuccess', []);
+          const result = await getWorkflowReturnValue(run.runId);
+
+          expect(result.finalAttempt).toBe(3);
+
+          const { json: steps } = await cliInspectJson(
+            `steps --runId ${run.runId}`
+          );
+          const step = steps.find((s: any) =>
+            s.stepName.includes('retryUntilAttempt3')
+          );
+          expect(step.status).toBe('completed');
+          expect(step.attempt).toBe(3);
+        }
+      );
+
+      test(
+        'FatalError fails immediately without retries',
+        { timeout: 60_000 },
+        async () => {
+          const run = await triggerWorkflow('errorRetryFatal', []);
+          const result = await getWorkflowReturnValue(run.runId);
+
+          expect(result.name).toBe('WorkflowRunFailedError');
+          expect(result.cause.message).toContain('Fatal step error');
+
+          const { json: steps } = await cliInspectJson(
+            `steps --runId ${run.runId}`
+          );
+          const step = steps.find((s: any) =>
+            s.stepName.includes('throwFatalError')
+          );
+          expect(step.status).toBe('failed');
+          expect(step.attempt).toBe(1);
+        }
+      );
+
+      test(
+        'RetryableError respects custom retryAfter delay',
+        { timeout: 60_000 },
+        async () => {
+          const run = await triggerWorkflow('errorRetryCustomDelay', []);
+          const result = await getWorkflowReturnValue(run.runId);
+
+          expect(result.attempt).toBe(2);
+          expect(result.duration).toBeGreaterThan(10_000);
+        }
+      );
+
+      test('maxRetries=0 disables retries', { timeout: 60_000 }, async () => {
+        const run = await triggerWorkflow('errorRetryDisabled', []);
+        const result = await getWorkflowReturnValue(run.runId);
+
+        expect(result.failed).toBe(true);
+        expect(result.attempt).toBe(1);
+      });
+    });
+
+    describe('catchability', () => {
+      test(
+        'FatalError can be caught and detected with FatalError.is()',
+        { timeout: 60_000 },
+        async () => {
+          const run = await triggerWorkflow('errorFatalCatchable', []);
+          const result = await getWorkflowReturnValue(run.runId);
+
+          expect(result.caught).toBe(true);
+          expect(result.isFatal).toBe(true);
+
+          // Verify workflow completed successfully (error was caught)
+          const { json: runData } = await cliInspectJson(`runs ${run.runId}`);
+          expect(runData.status).toBe('completed');
+        }
+      );
+    });
+  });
+  // ==================== END ERROR HANDLING TESTS ====================
+
+  test(
+    'stepDirectCallWorkflow - calling step functions directly outside workflow context',
+    { timeout: 60_000 },
+    async () => {
+      // Call the API route that directly calls a step function (no workflow context)
+      const url = new URL('/api/test-direct-step-call', deploymentUrl);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getProtectionBypassHeaders(),
+        },
+        body: JSON.stringify({ x: 3, y: 5 }),
+      });
+
+      if (!res.ok) {
+        throw new Error(
+          `Failed to call step function directly: ${res.url} ${
+            res.status
+          }: ${await res.text()}`
+        );
+      }
+
+      const { result } = await res.json();
+
+      // Expected: add(3, 5) = 8
+      expect(result).toBe(8);
+    }
+  );
+
+  test(
+    'hookCleanupTestWorkflow - hook token reuse after workflow completion',
+    { timeout: 60_000 },
+    async () => {
+      const token = Math.random().toString(36).slice(2);
+      const customData = Math.random().toString(36).slice(2);
+
+      // Start first workflow
+      const run1 = await triggerWorkflow('hookCleanupTestWorkflow', [
+        token,
+        customData,
+      ]);
+
+      // Wait for hook to be registered
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+
+      // Send payload to first workflow
+      const hookUrl = new URL('/api/hook', deploymentUrl);
+      let res = await fetch(hookUrl, {
+        method: 'POST',
+        headers: getProtectionBypassHeaders(),
+        body: JSON.stringify({
+          token,
+          data: { message: 'test-message-1', customData },
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      let body = await res.json();
+      expect(body.runId).toBe(run1.runId);
+
+      // Get first workflow result
+      const run1Result = await getWorkflowReturnValue(run1.runId);
+      expect(run1Result).toMatchObject({
+        message: 'test-message-1',
+        customData,
+        hookCleanupTestData: 'workflow_completed',
+      });
+
+      // Now verify token can be reused for a second workflow
+      const run2 = await triggerWorkflow('hookCleanupTestWorkflow', [
+        token,
+        customData,
+      ]);
+
+      // Wait for hook to be registered
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+
+      // Send payload to second workflow using same token
+      res = await fetch(hookUrl, {
+        method: 'POST',
+        headers: getProtectionBypassHeaders(),
+        body: JSON.stringify({
+          token,
+          data: { message: 'test-message-2', customData },
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      body = await res.json();
+      expect(body.runId).toBe(run2.runId);
+
+      // Get second workflow result
+      const run2Result = await getWorkflowReturnValue(run2.runId);
+      expect(run2Result).toMatchObject({
+        message: 'test-message-2',
+        customData,
+        hookCleanupTestData: 'workflow_completed',
+      });
+
+      // Verify both runs completed successfully
+      const { json: run1Data } = await cliInspectJson(`runs ${run1.runId}`);
+      expect(run1Data.status).toBe('completed');
+
+      const { json: run2Data } = await cliInspectJson(`runs ${run2.runId}`);
+      expect(run2Data.status).toBe('completed');
+    }
+  );
+
+  test(
+    'concurrent hook token conflict - two workflows cannot use the same hook token simultaneously',
+    { timeout: 60_000 },
+    async () => {
+      const token = Math.random().toString(36).slice(2);
+      const customData = Math.random().toString(36).slice(2);
+
+      // Start first workflow - it will create a hook and wait for a payload
+      const run1 = await triggerWorkflow('hookCleanupTestWorkflow', [
+        token,
+        customData,
+      ]);
+
+      // Wait for the hook to be registered by workflow 1
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+
+      // Start second workflow with the SAME token while first is still running
+      // This should fail because the hook token is already in use
+      const run2 = await triggerWorkflow('hookCleanupTestWorkflow', [
+        token,
+        customData,
+      ]);
+
+      // The second workflow should fail with a hook token conflict error
+      const run2Result = await getWorkflowReturnValue(run2.runId);
+      expect(run2Result.name).toBe('WorkflowRunFailedError');
+      expect(run2Result.cause.message).toContain(
+        'already in use by another workflow'
+      );
+
+      // Verify workflow 2 failed
+      const { json: run2Data } = await cliInspectJson(`runs ${run2.runId}`);
+      expect(run2Data.status).toBe('failed');
+
+      // Now send a payload to complete workflow 1
+      const hookUrl = new URL('/api/hook', deploymentUrl);
+      const res = await fetch(hookUrl, {
+        method: 'POST',
+        headers: getProtectionBypassHeaders(),
+        body: JSON.stringify({
+          token,
+          data: { message: 'test-concurrent', customData },
+        }),
+      });
+      expect(res.status).toBe(200);
+
+      // Verify workflow 1 completed successfully
+      const run1Result = await getWorkflowReturnValue(run1.runId);
+      expect(run1Result).toMatchObject({
+        message: 'test-concurrent',
+        customData,
+        hookCleanupTestData: 'workflow_completed',
+      });
+
+      const { json: run1Data } = await cliInspectJson(`runs ${run1.runId}`);
+      expect(run1Data.status).toBe('completed');
+    }
+  );
+
+  test(
+    'stepFunctionPassingWorkflow - step function references can be passed as arguments (without closure vars)',
+    { timeout: 60_000 },
+    async () => {
+      // This workflow passes a step function reference to another step
+      // The receiving step calls the passed function and returns the result
+      const run = await triggerWorkflow('stepFunctionPassingWorkflow', []);
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      // doubleNumber(10) = 20, then multiply by 2 = 40
+      expect(returnValue).toBe(40);
+
+      // Verify the run completed successfully
+      const { json: runData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(runData.status).toBe('completed');
+      expect(runData.output).toBe(40);
+
+      // Verify that exactly 2 steps were executed:
+      // 1. stepWithStepFunctionArg(doubleNumber)
+      //   (doubleNumber(10) is run inside the stepWithStepFunctionArg step)
+      const { json: eventsData } = await cliInspectJson(
+        `events --run ${run.runId} --json`
+      );
+      const stepCompletedEvents = eventsData.filter(
+        (event) => event.eventType === 'step_completed'
+      );
+      expect(stepCompletedEvents).toHaveLength(1);
+    }
+  );
+
+  test(
+    'stepFunctionWithClosureWorkflow - step function with closure variables passed as argument',
+    { timeout: 60_000 },
+    async () => {
+      // This workflow creates a nested step function with closure variables,
+      // then passes it to another step which invokes it.
+      // The closure variables should be serialized and preserved across the call.
+      const run = await triggerWorkflow('stepFunctionWithClosureWorkflow', []);
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      // Expected: "Wrapped: Result: 21"
+      // - calculate(7) uses closure vars: prefix="Result: ", multiplier=3
+      // - 7 * 3 = 21, prefixed with "Result: " = "Result: 21"
+      // - stepThatCallsStepFn wraps it: "Wrapped: Result: 21"
+      expect(returnValue).toBe('Wrapped: Result: 21');
+
+      // Verify the run completed successfully
+      const { json: runData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(runData.status).toBe('completed');
+      expect(runData.output).toBe('Wrapped: Result: 21');
+    }
+  );
+
+  test(
+    'closureVariableWorkflow - nested step functions with closure variables',
+    { timeout: 60_000 },
+    async () => {
+      // This workflow uses a nested step function that references closure variables
+      // from the parent workflow scope (multiplier, prefix, baseValue)
+      const run = await triggerWorkflow('closureVariableWorkflow', [7]);
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      // Expected: baseValue (7) * multiplier (3) = 21, prefixed with "Result: "
+      expect(returnValue).toBe('Result: 21');
+    }
+  );
+
+  test(
+    'spawnWorkflowFromStepWorkflow - spawning a child workflow using start() inside a step',
+    { timeout: 120_000 },
+    async () => {
+      // This workflow spawns another workflow using start() inside a step function
+      // This is the recommended pattern for spawning workflows from within workflows
+      const inputValue = 42;
+      const run = await triggerWorkflow('spawnWorkflowFromStepWorkflow', [
+        inputValue,
+      ]);
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      // Verify the parent workflow completed
+      expect(returnValue).toHaveProperty('parentInput');
+      expect(returnValue.parentInput).toBe(inputValue);
+
+      // Verify the child workflow was spawned
+      expect(returnValue).toHaveProperty('childRunId');
+      expect(typeof returnValue.childRunId).toBe('string');
+      expect(returnValue.childRunId.startsWith('wrun_')).toBe(true);
+
+      // Verify the child workflow completed and returned the expected result
+      expect(returnValue).toHaveProperty('childResult');
+      expect(returnValue.childResult).toEqual({
+        childResult: inputValue * 2, // doubleValue(42) = 84
+        originalValue: inputValue,
+      });
+
+      // Verify both runs completed successfully via CLI
+      const { json: parentRunData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(parentRunData.status).toBe('completed');
+
+      const { json: childRunData } = await cliInspectJson(
+        `runs ${returnValue.childRunId} --withData`
+      );
+      expect(childRunData.status).toBe('completed');
+      expect(childRunData.output).toEqual({
+        childResult: inputValue * 2,
+        originalValue: inputValue,
+      });
+    }
+  );
+
+  test(
+    'health check endpoint (HTTP) - workflow and step endpoints respond to __health query parameter',
+    { timeout: 30_000 },
+    async () => {
+      // NOTE: This tests the HTTP-based health check using the `?__health` query parameter.
+      // This approach requires direct HTTP access and works when:
+      // - Running locally (for port detection)
+      // - Vercel Deployment Protection bypass headers are available
+      //
+      // For production use on Vercel with Deployment Protection enabled, use the
+      // queue-based `healthCheck(world, endpoint, options)` function instead, which
+      // bypasses protection by sending messages through the Queue infrastructure.
+
+      // Test the flow endpoint health check
+      const flowHealthUrl = new URL(
+        '/.well-known/workflow/v1/flow?__health',
+        deploymentUrl
+      );
+      const flowRes = await fetch(flowHealthUrl, {
+        method: 'POST',
+        headers: getProtectionBypassHeaders(),
+      });
+      expect(flowRes.status).toBe(200);
+      expect(flowRes.headers.get('Content-Type')).toBe('text/plain');
+      const flowBody = await flowRes.text();
+      expect(flowBody).toBe(
+        'Workflow DevKit "/.well-known/workflow/v1/flow" endpoint is healthy'
+      );
+
+      // Test the step endpoint health check
+      const stepHealthUrl = new URL(
+        '/.well-known/workflow/v1/step?__health',
+        deploymentUrl
+      );
+      const stepRes = await fetch(stepHealthUrl, {
+        method: 'POST',
+        headers: getProtectionBypassHeaders(),
+      });
+      expect(stepRes.status).toBe(200);
+      expect(stepRes.headers.get('Content-Type')).toBe('text/plain');
+      const stepBody = await stepRes.text();
+      expect(stepBody).toBe(
+        'Workflow DevKit "/.well-known/workflow/v1/step" endpoint is healthy'
+      );
+    }
+  );
+
+  test(
+    'health check (queue-based) - workflow and step endpoints respond to health check messages',
+    { timeout: 60_000 },
+    async () => {
+      // NOTE: This tests the queue-based health check using healthCheck() function.
+      // This approach bypasses Vercel Deployment Protection by sending messages
+      // through the Queue infrastructure rather than direct HTTP.
+      const url = new URL('/api/test-health-check', deploymentUrl);
+
+      // Test workflow endpoint health check
+      const workflowRes = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getProtectionBypassHeaders(),
+        },
+        body: JSON.stringify({ endpoint: 'workflow', timeout: 30000 }),
+      });
+      expect(workflowRes.status).toBe(200);
+      const workflowResult = await workflowRes.json();
+      expect(workflowResult.healthy).toBe(true);
+
+      // Test step endpoint health check
+      const stepRes = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getProtectionBypassHeaders(),
+        },
+        body: JSON.stringify({ endpoint: 'step', timeout: 30000 }),
+      });
+      expect(stepRes.status).toBe(200);
+      const stepResult = await stepRes.json();
+      expect(stepResult.healthy).toBe(true);
+    }
+  );
+
+  test(
+    'health check (CLI) - workflow health command reports healthy endpoints',
+    { timeout: 60_000 },
+    async () => {
+      // NOTE: This tests the `workflow health` CLI command which uses the
+      // queue-based health check under the hood. The CLI provides a convenient
+      // way to check endpoint health from the command line.
+
+      // Test checking both endpoints (default behavior)
+      const result = await cliHealthJson({ timeout: 30000 });
+      expect(result.json.allHealthy).toBe(true);
+      expect(result.json.results).toHaveLength(2);
+
+      // Verify workflow endpoint result
+      const workflowResult = result.json.results.find(
+        (r: { endpoint: string }) => r.endpoint === 'workflow'
+      );
+      expect(workflowResult).toBeDefined();
+      expect(workflowResult.healthy).toBe(true);
+      expect(workflowResult.latencyMs).toBeGreaterThan(0);
+
+      // Verify step endpoint result
+      const stepResult = result.json.results.find(
+        (r: { endpoint: string }) => r.endpoint === 'step'
+      );
+      expect(stepResult).toBeDefined();
+      expect(stepResult.healthy).toBe(true);
+      expect(stepResult.latencyMs).toBeGreaterThan(0);
+    }
+  );
+
+  test(
+    'pathsAliasWorkflow - TypeScript path aliases resolve correctly',
+    { timeout: 60_000 },
+    async () => {
+      // This workflow uses a step that calls a helper function imported via @repo/* path alias
+      // which resolves to a file outside the workbench directory (../../lib/steps/paths-alias-test.ts)
+      const run = await triggerWorkflow('pathsAliasWorkflow', []);
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      // The step should return the helper's identifier string
+      expect(returnValue).toBe('pathsAliasHelper');
+
+      // Verify the run completed successfully
+      const { json: runData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(runData.status).toBe('completed');
+      expect(runData.output).toBe('pathsAliasHelper');
+    }
+  );
+
+  // ==================== STATIC METHOD STEP/WORKFLOW TESTS ====================
+  // Tests for static methods on classes with "use step" and "use workflow" directives.
+
+  test(
+    'Calculator.calculate - static workflow method using static step methods from another class',
+    { timeout: 60_000 },
+    async () => {
+      // Calculator.calculate(5, 3) should:
+      // 1. MathService.add(5, 3) = 8
+      // 2. MathService.multiply(8, 2) = 16
+      const run = await triggerWorkflow(
+        {
+          workflowFile: 'workflows/99_e2e.ts',
+          workflowFn: 'Calculator.calculate',
+        },
+        [5, 3]
+      );
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      expect(returnValue).toBe(16);
+
+      // Verify the run completed successfully
+      const { json: runData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(runData.status).toBe('completed');
+      expect(runData.output).toBe(16);
+    }
+  );
+
+  test(
+    'AllInOneService.processNumber - static workflow method using sibling static step methods',
+    { timeout: 60_000 },
+    async () => {
+      // AllInOneService.processNumber(10) should:
+      // 1. AllInOneService.double(10) = 20
+      // 2. AllInOneService.triple(10) = 30
+      // 3. return 20 + 30 = 50
+      const run = await triggerWorkflow(
+        {
+          workflowFile: 'workflows/99_e2e.ts',
+          workflowFn: 'AllInOneService.processNumber',
+        },
+        [10]
+      );
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      expect(returnValue).toBe(50);
+
+      // Verify the run completed successfully
+      const { json: runData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(runData.status).toBe('completed');
+      expect(runData.output).toBe(50);
+    }
+  );
+
+  test(
+    'ChainableService.processWithThis - static step methods using `this` to reference the class',
+    { timeout: 60_000 },
+    async () => {
+      // ChainableService.processWithThis(5) should:
+      // - ChainableService.multiplyByClassValue(5) uses `this.multiplier` (10) -> 5 * 10 = 50
+      // - ChainableService.doubleAndMultiply(5) uses `this.multiplier` (10) -> 5 * 2 * 10 = 100
+      // - sum = 50 + 100 = 150
+      const run = await triggerWorkflow(
+        {
+          workflowFile: 'workflows/99_e2e.ts',
+          workflowFn: 'ChainableService.processWithThis',
+        },
+        [5]
+      );
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      expect(returnValue).toEqual({
+        multiplied: 50, // 5 * 10
+        doubledAndMultiplied: 100, // 5 * 2 * 10
+        sum: 150, // 50 + 100
+      });
+
+      // Verify the run completed successfully
+      const { json: runData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(runData.status).toBe('completed');
+      expect(runData.output).toEqual({
+        multiplied: 50,
+        doubledAndMultiplied: 100,
+        sum: 150,
+      });
+    }
+  );
+
+  test(
+    'thisSerializationWorkflow - step function invoked with .call() and .apply()',
+    { timeout: 60_000 },
+    async () => {
+      // thisSerializationWorkflow(10) should:
+      // 1. multiplyByFactor.call({ factor: 2 }, 10) = 20
+      // 2. multiplyByFactor.apply({ factor: 3 }, [20]) = 60
+      // 3. multiplyByFactor.call({ factor: 5 }, 60) = 300
+      // Total: 10 * 2 * 3 * 5 = 300
+      const run = await triggerWorkflow('thisSerializationWorkflow', [10]);
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      expect(returnValue).toBe(300);
+
+      // Verify the run completed successfully
+      const { json: runData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(runData.status).toBe('completed');
+      expect(runData.output).toBe(300);
+    }
+  );
+
+  test(
+    'customSerializationWorkflow - custom class serialization with WORKFLOW_SERIALIZE/WORKFLOW_DESERIALIZE',
+    { timeout: 60_000 },
+    async () => {
+      // This workflow tests custom serialization of user-defined class instances.
+      // The Point class uses WORKFLOW_SERIALIZE and WORKFLOW_DESERIALIZE symbols
+      // to define how instances are serialized/deserialized across workflow/step boundaries.
+      //
+      // customSerializationWorkflow(3, 4) should:
+      // 1. Create Point(3, 4)
+      // 2. transformPoint(point, 2) -> Point(6, 8)
+      // 3. transformPoint(scaled, 3) -> Point(18, 24)
+      // 4. sumPoints([Point(1,2), Point(3,4), Point(5,6)]) -> Point(9, 12)
+      const run = await triggerWorkflow('customSerializationWorkflow', [3, 4]);
+      const returnValue = await getWorkflowReturnValue(run.runId);
+
+      expect(returnValue).toEqual({
+        original: { x: 3, y: 4 },
+        scaled: { x: 6, y: 8 }, // 3*2, 4*2
+        scaledAgain: { x: 18, y: 24 }, // 6*3, 8*3
+        sum: { x: 9, y: 12 }, // 1+3+5, 2+4+6
+      });
+
+      // Verify the run completed successfully
+      const { json: runData } = await cliInspectJson(
+        `runs ${run.runId} --withData`
+      );
+      expect(runData.status).toBe('completed');
+      expect(runData.output).toEqual({
+        original: { x: 3, y: 4 },
+        scaled: { x: 6, y: 8 },
+        scaledAgain: { x: 18, y: 24 },
+        sum: { x: 9, y: 12 },
+      });
+    }
+  );
+
+  // ==================== PAGES ROUTER TESTS ====================
+  // Tests for Next.js Pages Router API endpoint (only runs for nextjs-turbopack and nextjs-webpack)
+  const isNextJsApp =
+    process.env.APP_NAME === 'nextjs-turbopack' ||
+    process.env.APP_NAME === 'nextjs-webpack';
+
+  describe.skipIf(!isNextJsApp)('pages router', () => {
+    test('addTenWorkflow via pages router', { timeout: 60_000 }, async () => {
+      const run = await triggerWorkflow(
+        {
+          workflowFile: 'workflows/99_e2e.ts',
+          workflowFn: 'addTenWorkflow',
+        },
+        [123],
+        { usePagesRouter: true }
+      );
+      const returnValue = await getWorkflowReturnValue(run.runId);
+      expect(returnValue).toBe(133);
+    });
+
+    test(
+      'promiseAllWorkflow via pages router',
+      { timeout: 60_000 },
+      async () => {
+        const run = await triggerWorkflow('promiseAllWorkflow', [], {
+          usePagesRouter: true,
+        });
+        const returnValue = await getWorkflowReturnValue(run.runId);
+        expect(returnValue).toBe('ABC');
+      }
+    );
+
+    test('sleepingWorkflow via pages router', { timeout: 60_000 }, async () => {
+      const run = await triggerWorkflow('sleepingWorkflow', [], {
+        usePagesRouter: true,
+      });
+      const returnValue = await getWorkflowReturnValue(run.runId);
+      expect(returnValue.startTime).toBeLessThan(returnValue.endTime);
+      expect(returnValue.endTime - returnValue.startTime).toBeGreaterThan(9999);
+    });
+  });
+});

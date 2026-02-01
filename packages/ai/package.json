@@ -1,0 +1,85 @@
+{
+  "name": "@workflow/ai",
+  "version": "4.0.1-beta.51",
+  "description": "Workflow DevKit compatible helper library for the AI SDK",
+  "type": "module",
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "docs/**/*"
+  ],
+  "directories": {
+    "doc": "./docs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vercel/workflow.git",
+    "directory": "packages/ai"
+  },
+  "keywords": [
+    "ai",
+    "workflow",
+    "sdk"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./agent": {
+      "types": "./dist/agent/durable-agent.d.ts",
+      "default": "./dist/agent/durable-agent.js"
+    },
+    "./anthropic": {
+      "types": "./dist/providers/anthropic.d.ts",
+      "default": "./dist/providers/anthropic.js"
+    },
+    "./gateway": {
+      "types": "./dist/providers/gateway.d.ts",
+      "default": "./dist/providers/gateway.js"
+    },
+    "./google": {
+      "types": "./dist/providers/google.d.ts",
+      "default": "./dist/providers/google.js"
+    },
+    "./openai": {
+      "types": "./dist/providers/openai.d.ts",
+      "default": "./dist/providers/openai.js"
+    },
+    "./xai": {
+      "types": "./dist/providers/xai.d.ts",
+      "default": "./dist/providers/xai.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "tsc --build --clean && rm -rf docs ||:",
+    "test": "vitest run",
+    "prepack": "mkdir -p docs && cp -r ../../docs/content/docs/ai ./docs/ && cp -r ../../docs/content/docs/api-reference/workflow-ai ./docs/",
+    "postpack": "rm -rf docs"
+  },
+  "devDependencies": {
+    "@workflow/tsconfig": "workspace:*",
+    "ai": "catalog:",
+    "workflow": "workspace:*"
+  },
+  "peerDependencies": {
+    "ai": "^5 || ^6",
+    "workflow": "^4.0.1-beta.50"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "^2.0.0 || ^3.0.0",
+    "zod": "catalog:"
+  },
+  "optionalDependencies": {
+    "@ai-sdk/anthropic": "^2.0.0 || ^3.0.0",
+    "@ai-sdk/gateway": "^2.0.0 || ^3.0.0",
+    "@ai-sdk/google": "^2.0.0 || ^3.0.0",
+    "@ai-sdk/openai": "^2.0.0 || ^3.0.0",
+    "@ai-sdk/xai": "^2.0.0 || ^3.0.0"
+  }
+}

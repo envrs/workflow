@@ -1,0 +1,750 @@
+# workflow
+
+## 4.0.1-beta.50
+
+### Patch Changes
+
+- Updated dependencies [[`5ba82ec`](https://github.com/vercel/workflow/commit/5ba82ec4b105d11538be6ad65449986eaf945916), [`5ba82ec`](https://github.com/vercel/workflow/commit/5ba82ec4b105d11538be6ad65449986eaf945916)]:
+  - @workflow/core@4.0.1-beta.41
+  - @workflow/cli@4.0.1-beta.50
+  - @workflow/next@4.0.1-beta.46
+  - @workflow/nitro@4.0.1-beta.45
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.24
+  - @workflow/sveltekit@4.0.0-beta.39
+  - @workflow/nuxt@4.0.1-beta.34
+
+## 4.0.1-beta.49
+
+### Patch Changes
+
+- Updated dependencies [[`1843704`](https://github.com/vercel/workflow/commit/1843704b83d5aaadcf1e4f5f1c73c150bd0bd2a3), [`714b233`](https://github.com/vercel/workflow/commit/714b23300561ede1532c894ae770225f260365cd), [`f93e894`](https://github.com/vercel/workflow/commit/f93e894a6a95a194637dc2ea8b19e1ad0b7653eb)]:
+  - @workflow/core@4.0.1-beta.40
+  - @workflow/cli@4.0.1-beta.49
+  - @workflow/astro@4.0.0-beta.23
+  - @workflow/next@4.0.1-beta.45
+  - @workflow/nitro@4.0.1-beta.44
+  - @workflow/rollup@4.0.0-beta.8
+  - @workflow/sveltekit@4.0.0-beta.38
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.33
+
+## 4.0.1-beta.48
+
+### Patch Changes
+
+- Updated dependencies [[`344c90f`](https://github.com/vercel/workflow/commit/344c90ff9f630addc4b41f72c2296b26e61513bc), [`b729d49`](https://github.com/vercel/workflow/commit/b729d49610739ae818fd56853f8ddc557591e9a1)]:
+  - @workflow/core@4.0.1-beta.39
+  - @workflow/next@4.0.1-beta.44
+  - @workflow/cli@4.0.1-beta.48
+  - @workflow/nitro@4.0.1-beta.43
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.22
+  - @workflow/sveltekit@4.0.0-beta.37
+  - @workflow/nuxt@4.0.1-beta.32
+
+## 4.0.1-beta.47
+
+### Patch Changes
+
+- Updated dependencies [[`abdca8f`](https://github.com/vercel/workflow/commit/abdca8fd526f3c83c7da7b96a0522f9552e2bd2f)]:
+  - @workflow/cli@4.0.1-beta.47
+
+## 4.0.1-beta.46
+
+### Patch Changes
+
+- [#754](https://github.com/vercel/workflow/pull/754) [`7906429`](https://github.com/vercel/workflow/commit/7906429541672049821ec8b74452c99868db6290) Thanks [@TooTallNate](https://github.com/TooTallNate)! - Add support for serializing `this` when invoking step functions
+
+- Updated dependencies [[`7906429`](https://github.com/vercel/workflow/commit/7906429541672049821ec8b74452c99868db6290), [`7906429`](https://github.com/vercel/workflow/commit/7906429541672049821ec8b74452c99868db6290)]:
+  - @workflow/nitro@4.0.1-beta.42
+  - @workflow/core@4.0.1-beta.38
+  - @workflow/nuxt@4.0.1-beta.31
+  - @workflow/astro@4.0.0-beta.21
+  - @workflow/cli@4.0.1-beta.46
+  - @workflow/next@4.0.1-beta.43
+  - @workflow/rollup@4.0.0-beta.7
+  - @workflow/sveltekit@4.0.0-beta.36
+  - @workflow/typescript-plugin@4.0.1-beta.4
+
+## 4.0.1-beta.45
+
+### Patch Changes
+
+- Updated dependencies [[`61fdb41`](https://github.com/vercel/workflow/commit/61fdb41e1b5cd52c7b23fa3c0f3fcaa50c4189ca), [`3dd5b27`](https://github.com/vercel/workflow/commit/3dd5b2708de56e63c9dce9b3f2eafea63b0e3936), [`44dfafe`](https://github.com/vercel/workflow/commit/44dfafe3fcf0c5aa56beb86f6d428894b22d0b0c), [`49f650c`](https://github.com/vercel/workflow/commit/49f650c3a79e7b9b501cb602e3c12b75a3c4fffc), [`39e5774`](https://github.com/vercel/workflow/commit/39e5774de2a4c8b6a18574aa4edaf79e9f0d655e)]:
+  - @workflow/core@4.0.1-beta.37
+  - @workflow/cli@4.0.1-beta.45
+  - @workflow/next@4.0.1-beta.42
+  - @workflow/nitro@4.0.1-beta.41
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/errors@4.0.1-beta.13
+  - @workflow/astro@4.0.0-beta.20
+  - @workflow/sveltekit@4.0.0-beta.35
+  - @workflow/nuxt@4.0.1-beta.30
+
+## 4.0.1-beta.44
+
+### Patch Changes
+
+- Updated dependencies [[`3fb57e1`](https://github.com/vercel/workflow/commit/3fb57e14c8bd3948599625bdf911b88db5842320)]:
+  - @workflow/cli@4.0.1-beta.44
+
+## 4.0.1-beta.43
+
+### Patch Changes
+
+- Updated dependencies [[`dd3db13`](https://github.com/vercel/workflow/commit/dd3db13d5498622284ed97c1a273d2942478b167), [`e7de61f`](https://github.com/vercel/workflow/commit/e7de61f8b88ad7c710208ef599872085fb7b6d32), [`05ecfbc`](https://github.com/vercel/workflow/commit/05ecfbcc11508defc7ccd0a8b67839eaef631e71)]:
+  - @workflow/cli@4.0.1-beta.43
+  - @workflow/core@4.0.1-beta.36
+  - @workflow/errors@4.0.1-beta.13
+  - @workflow/next@4.0.1-beta.41
+  - @workflow/nitro@4.0.1-beta.40
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.19
+  - @workflow/sveltekit@4.0.0-beta.34
+  - @workflow/nuxt@4.0.1-beta.29
+
+## 4.0.1-beta.42
+
+### Patch Changes
+
+- [#729](https://github.com/vercel/workflow/pull/729) [`01f59a3`](https://github.com/vercel/workflow/commit/01f59a3b960070e2e42804b259b6d789a9ea6789) Thanks [@ijjk](https://github.com/ijjk)! - Reland sourcemap fix for workflow package
+
+- Updated dependencies [[`505063c`](https://github.com/vercel/workflow/commit/505063cbb9ef04af8531c2cd3cd3840b5d272f82), [`4d6f797`](https://github.com/vercel/workflow/commit/4d6f797274331b2efa69576dda7361ef7f704edf)]:
+  - @workflow/next@4.0.1-beta.40
+  - @workflow/core@4.0.1-beta.35
+  - @workflow/astro@4.0.0-beta.18
+  - @workflow/cli@4.0.1-beta.42
+  - @workflow/nitro@4.0.1-beta.39
+  - @workflow/sveltekit@4.0.0-beta.33
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.28
+
+## 4.0.1-beta.41
+
+### Patch Changes
+
+- Updated dependencies [[`1a305bf`](https://github.com/vercel/workflow/commit/1a305bf91876b714699b91c6ac73bcbafde670d0)]:
+  - @workflow/cli@4.0.1-beta.41
+  - @workflow/astro@4.0.0-beta.17
+  - @workflow/next@4.0.1-beta.39
+  - @workflow/nitro@4.0.1-beta.38
+  - @workflow/sveltekit@4.0.0-beta.32
+  - @workflow/nuxt@4.0.1-beta.27
+
+## 4.0.1-beta.40
+
+### Patch Changes
+
+- [#712](https://github.com/vercel/workflow/pull/712) [`307f4b0`](https://github.com/vercel/workflow/commit/307f4b0e41277f6b32afbfa361d8c6ca1b3d7f6c) Thanks [@ijjk](https://github.com/ijjk)! - Revert lazy workflow and step discovery
+
+- Updated dependencies [[`9b1640d`](https://github.com/vercel/workflow/commit/9b1640d76e7e759446058d65272011071bb250d2), [`307f4b0`](https://github.com/vercel/workflow/commit/307f4b0e41277f6b32afbfa361d8c6ca1b3d7f6c), [`7ff68d1`](https://github.com/vercel/workflow/commit/7ff68d1753c43b14d161d249f6745de6beddd99b)]:
+  - @workflow/core@4.0.1-beta.34
+  - @workflow/nitro@4.0.1-beta.37
+  - @workflow/next@4.0.1-beta.38
+  - @workflow/sveltekit@4.0.0-beta.31
+  - @workflow/astro@4.0.0-beta.16
+  - @workflow/cli@4.0.1-beta.40
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/errors@4.0.1-beta.13
+  - @workflow/nuxt@4.0.1-beta.26
+
+## 4.0.1-beta.39
+
+### Patch Changes
+
+- Updated dependencies [[`851c020`](https://github.com/vercel/workflow/commit/851c0203fe3a19ce51cc9897316e74a066580334)]:
+  - @workflow/next@4.0.1-beta.37
+  - @workflow/cli@4.0.1-beta.39
+  - @workflow/core@4.0.1-beta.33
+  - @workflow/nitro@4.0.1-beta.36
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.15
+  - @workflow/sveltekit@4.0.0-beta.30
+  - @workflow/nuxt@4.0.1-beta.25
+
+## 4.0.1-beta.38
+
+### Patch Changes
+
+- Updated dependencies [[`80955e7`](https://github.com/vercel/workflow/commit/80955e7212b38237710249f7ac3c17fb55cae49b)]:
+  - @workflow/cli@4.0.1-beta.38
+
+## 4.0.1-beta.37
+
+### Patch Changes
+
+- Updated dependencies [[`e3f0390`](https://github.com/vercel/workflow/commit/e3f0390469b15f54dee7aa9faf753cb7847a60c6)]:
+  - @workflow/sveltekit@4.0.0-beta.29
+  - @workflow/nitro@4.0.1-beta.35
+  - @workflow/core@4.0.1-beta.32
+  - @workflow/next@4.0.1-beta.36
+  - @workflow/cli@4.0.1-beta.37
+  - @workflow/astro@4.0.0-beta.14
+  - @workflow/nuxt@4.0.1-beta.24
+  - @workflow/errors@4.0.1-beta.12
+  - @workflow/typescript-plugin@4.0.1-beta.4
+
+## 4.0.1-beta.36
+
+### Patch Changes
+
+- [#683](https://github.com/vercel/workflow/pull/683) [`8ba8b6b`](https://github.com/vercel/workflow/commit/8ba8b6be6b62c549bd6743a1e5eb96feee93b4d5) Thanks [@ijjk](https://github.com/ijjk)! - Revert extra stdlib re-export
+
+- Updated dependencies [[`0cf0ac3`](https://github.com/vercel/workflow/commit/0cf0ac32114bcdfa49319d27c2ce98da516690f1), [`ea3afce`](https://github.com/vercel/workflow/commit/ea3afce222ff9c2f90d99414fae275ef5f54b431), [`25b02b0`](https://github.com/vercel/workflow/commit/25b02b0bfdefa499e13fb974b1832fbe47dbde86), [`c059cf6`](https://github.com/vercel/workflow/commit/c059cf6fcd0988b380f66dfa0f2bb85a19cc4063)]:
+  - @workflow/cli@4.0.1-beta.36
+  - @workflow/next@4.0.1-beta.35
+  - @workflow/core@4.0.1-beta.31
+  - @workflow/errors@4.0.1-beta.11
+  - @workflow/astro@4.0.0-beta.13
+  - @workflow/nitro@4.0.1-beta.34
+  - @workflow/sveltekit@4.0.0-beta.28
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.23
+
+## 4.0.1-beta.35
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @workflow/cli@4.0.1-beta.35
+  - @workflow/core@4.0.1-beta.30
+  - @workflow/next@4.0.1-beta.34
+  - @workflow/nitro@4.0.1-beta.33
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.12
+  - @workflow/sveltekit@4.0.0-beta.27
+  - @workflow/nuxt@4.0.1-beta.22
+
+## 4.0.1-beta.34
+
+### Patch Changes
+
+- Updated dependencies [[`eaf9aa6`](https://github.com/vercel/workflow/commit/eaf9aa65f354bf1e22e8e148c0fd1936f0ec9358)]:
+  - @workflow/core@4.0.1-beta.29
+  - @workflow/cli@4.0.1-beta.34
+  - @workflow/next@4.0.1-beta.33
+  - @workflow/nitro@4.0.1-beta.32
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.11
+  - @workflow/sveltekit@4.0.0-beta.26
+  - @workflow/nuxt@4.0.1-beta.21
+
+## 4.0.1-beta.33
+
+### Patch Changes
+
+- Updated dependencies [[`ea2a67e`](https://github.com/vercel/workflow/commit/ea2a67e19c5d224b4b4fd1c1a417810562df0807), [`712f6f8`](https://github.com/vercel/workflow/commit/712f6f86b1804c82d4cab3bba0db49584451d005), [`4bdd3e5`](https://github.com/vercel/workflow/commit/4bdd3e5086a51a46898cca774533019d3ace77b3)]:
+  - @workflow/core@4.0.1-beta.28
+  - @workflow/errors@4.0.1-beta.10
+  - @workflow/cli@4.0.1-beta.33
+  - @workflow/next@4.0.1-beta.32
+  - @workflow/nitro@4.0.1-beta.31
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.10
+  - @workflow/sveltekit@4.0.0-beta.25
+  - @workflow/nuxt@4.0.1-beta.20
+
+## 4.0.1-beta.32
+
+### Patch Changes
+
+- Updated dependencies [[`deaf019`](https://github.com/vercel/workflow/commit/deaf0193e91ea7a24d2423a813b64f51faa681e3), [`29967bf`](https://github.com/vercel/workflow/commit/29967bff9098f6c1bce90d2ab7ef40484c3b9242), [`b56aae3`](https://github.com/vercel/workflow/commit/b56aae3fe9b5568d7bdda592ed025b3499149240), [`4d7a393`](https://github.com/vercel/workflow/commit/4d7a393906846be751e798c943594bec3c9b0ff3)]:
+  - @workflow/core@4.0.1-beta.27
+  - @workflow/cli@4.0.1-beta.32
+  - @workflow/nitro@4.0.1-beta.30
+  - @workflow/errors@4.0.1-beta.9
+  - @workflow/next@4.0.1-beta.31
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.19
+  - @workflow/astro@4.0.0-beta.9
+  - @workflow/sveltekit@4.0.0-beta.24
+
+## 4.0.1-beta.31
+
+### Patch Changes
+
+- Updated dependencies [[`6265534`](https://github.com/vercel/workflow/commit/6265534d6be2cba54265ef23b94a0810d9e25c9c)]:
+  - @workflow/next@4.0.1-beta.30
+  - @workflow/cli@4.0.1-beta.31
+
+## 4.0.1-beta.30
+
+### Patch Changes
+
+- Updated dependencies [[`8d2cabe`](https://github.com/vercel/workflow/commit/8d2cabe27e80979a5f3cfb4fef373ca3938b5950), [`c9b8d84`](https://github.com/vercel/workflow/commit/c9b8d843fd0a88de268d603a14ebe2e7c726169a), [`696e7e3`](https://github.com/vercel/workflow/commit/696e7e31e88eae5d86e9d4b9f0344f0777ae9673)]:
+  - @workflow/sveltekit@4.0.0-beta.23
+  - @workflow/core@4.0.1-beta.26
+  - @workflow/cli@4.0.1-beta.30
+  - @workflow/errors@4.0.1-beta.8
+  - @workflow/next@4.0.1-beta.29
+  - @workflow/nitro@4.0.1-beta.29
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.8
+  - @workflow/nuxt@4.0.1-beta.18
+
+## 4.0.1-beta.29
+
+### Patch Changes
+
+- Updated dependencies [[`19c271c`](https://github.com/vercel/workflow/commit/19c271c0725f263ebbcbd87e68240547c1acbe2f), [`161c54c`](https://github.com/vercel/workflow/commit/161c54ca13e0c36220640e656b7abe4ff282dbb0), [`0bbd26f`](https://github.com/vercel/workflow/commit/0bbd26f8c85a04dea3dc87a11c52e9ac63a18e84), [`c35b445`](https://github.com/vercel/workflow/commit/c35b4458753cc116b90d61f470f7ab1d964e8a1e), [`d3fd81d`](https://github.com/vercel/workflow/commit/d3fd81dffd87abbd1a3d8a8e91e9781959eefd40), [`205b395`](https://github.com/vercel/workflow/commit/205b3953f047c665becb5be0ad3b5b92aefd54ce)]:
+  - @workflow/sveltekit@4.0.0-beta.22
+  - @workflow/astro@4.0.0-beta.7
+  - @workflow/cli@4.0.1-beta.29
+  - @workflow/core@4.0.1-beta.25
+  - @workflow/nitro@4.0.1-beta.28
+  - @workflow/next@4.0.1-beta.28
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/errors@4.0.1-beta.7
+  - @workflow/nuxt@4.0.1-beta.17
+
+## 4.0.1-beta.28
+
+### Patch Changes
+
+- Updated dependencies [57a2c32]
+- Updated dependencies [21cff15]
+  - @workflow/cli@4.0.1-beta.28
+  - @workflow/next@4.0.1-beta.27
+  - @workflow/rollup@4.0.0-beta.6
+  - @workflow/core@4.0.1-beta.24
+  - @workflow/errors@4.0.1-beta.7
+  - @workflow/astro@4.0.0-beta.6
+  - @workflow/nitro@4.0.1-beta.27
+  - @workflow/sveltekit@4.0.0-beta.21
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.16
+
+## 4.0.1-beta.27
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.27
+
+## 4.0.1-beta.26
+
+### Patch Changes
+
+- Updated dependencies [1112901]
+  - @workflow/next@4.0.1-beta.26
+  - @workflow/cli@4.0.1-beta.26
+  - @workflow/core@4.0.1-beta.23
+  - @workflow/nitro@4.0.1-beta.26
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.5
+  - @workflow/sveltekit@4.0.0-beta.20
+  - @workflow/nuxt@4.0.1-beta.15
+
+## 4.0.1-beta.25
+
+### Patch Changes
+
+- Updated dependencies [ac7997b]
+- Updated dependencies [02c41cc]
+  - @workflow/astro@4.0.0-beta.4
+  - @workflow/next@4.0.1-beta.25
+  - @workflow/core@4.0.1-beta.22
+  - @workflow/cli@4.0.1-beta.25
+  - @workflow/nitro@4.0.1-beta.25
+  - @workflow/rollup@4.0.0-beta.5
+  - @workflow/sveltekit@4.0.0-beta.19
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.14
+
+## 4.0.1-beta.24
+
+### Patch Changes
+
+- Updated dependencies [2f0840b]
+  - @workflow/core@4.0.1-beta.21
+  - @workflow/cli@4.0.1-beta.24
+  - @workflow/next@4.0.1-beta.24
+  - @workflow/nitro@4.0.1-beta.24
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/astro@4.0.0-beta.3
+  - @workflow/rollup@4.0.0-beta.4
+  - @workflow/sveltekit@4.0.0-beta.18
+  - @workflow/nuxt@4.0.1-beta.13
+
+## 4.0.1-beta.23
+
+### Patch Changes
+
+- 1ac5592: Add @workflow/astro package
+- Updated dependencies [0f1645b]
+- Updated dependencies [3c19e90]
+- Updated dependencies [1ac5592]
+- Updated dependencies [bdde1bd]
+- Updated dependencies [8d4562e]
+  - @workflow/core@4.0.1-beta.20
+  - @workflow/sveltekit@4.0.0-beta.17
+  - @workflow/nitro@4.0.1-beta.23
+  - @workflow/astro@4.0.0-beta.2
+  - @workflow/next@4.0.1-beta.23
+  - @workflow/cli@4.0.1-beta.23
+  - @workflow/errors@4.0.1-beta.7
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.12
+  - @workflow/rollup@4.0.0-beta.3
+
+## 4.0.1-beta.22
+
+### Patch Changes
+
+- 6dd1750: Refactor to use @workflow/rollup package
+- Updated dependencies [07800c2]
+- Updated dependencies [fb9fd0f]
+- Updated dependencies [6dd1750]
+  - @workflow/core@4.0.1-beta.19
+  - @workflow/sveltekit@4.0.0-beta.16
+  - @workflow/rollup@4.0.0-beta.2
+  - @workflow/nitro@4.0.1-beta.22
+  - @workflow/cli@4.0.1-beta.22
+  - @workflow/next@4.0.1-beta.22
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/errors@4.0.1-beta.6
+  - @workflow/nuxt@4.0.1-beta.11
+
+## 4.0.1-beta.21
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.21
+- @workflow/core@4.0.1-beta.18
+- @workflow/next@4.0.1-beta.21
+- @workflow/nitro@4.0.1-beta.21
+- @workflow/typescript-plugin@4.0.1-beta.4
+- @workflow/sveltekit@4.0.0-beta.15
+- @workflow/nuxt@4.0.1-beta.10
+
+## 4.0.1-beta.20
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.20
+- @workflow/core@4.0.1-beta.17
+- @workflow/errors@4.0.1-beta.6
+- @workflow/next@4.0.1-beta.20
+- @workflow/nitro@4.0.1-beta.20
+- @workflow/typescript-plugin@4.0.1-beta.4
+- @workflow/sveltekit@4.0.0-beta.14
+- @workflow/nuxt@4.0.1-beta.9
+
+## 4.0.1-beta.19
+
+### Patch Changes
+
+- Updated dependencies [3436629]
+- Updated dependencies [9961140]
+- Updated dependencies [73b6c68]
+  - @workflow/core@4.0.1-beta.16
+  - @workflow/sveltekit@4.0.0-beta.13
+  - @workflow/nitro@4.0.1-beta.19
+  - @workflow/cli@4.0.1-beta.19
+  - @workflow/next@4.0.1-beta.19
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.8
+
+## 4.0.1-beta.18
+
+### Patch Changes
+
+- @workflow/cli@4.0.1-beta.18
+- @workflow/next@4.0.1-beta.18
+- @workflow/nitro@4.0.1-beta.18
+- @workflow/sveltekit@4.0.0-beta.12
+- @workflow/nuxt@4.0.1-beta.7
+
+## 4.0.1-beta.17
+
+### Patch Changes
+
+- Updated dependencies [3d99d6d]
+  - @workflow/core@4.0.1-beta.15
+  - @workflow/cli@4.0.1-beta.17
+  - @workflow/next@4.0.1-beta.17
+  - @workflow/nitro@4.0.1-beta.17
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/sveltekit@4.0.0-beta.11
+  - @workflow/nuxt@4.0.1-beta.6
+
+## 4.0.1-beta.16
+
+### Patch Changes
+
+- Updated dependencies [6e41c90]
+- Updated dependencies [ee25bd9]
+  - @workflow/core@4.0.1-beta.14
+  - @workflow/nitro@4.0.1-beta.16
+  - @workflow/cli@4.0.1-beta.16
+  - @workflow/next@4.0.1-beta.16
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.5
+  - @workflow/sveltekit@4.0.0-beta.10
+
+## 4.0.1-beta.15
+
+### Patch Changes
+
+- Updated dependencies [2fde24e]
+- Updated dependencies [4b70739]
+  - @workflow/core@4.0.1-beta.13
+  - @workflow/cli@4.0.1-beta.15
+  - @workflow/next@4.0.1-beta.15
+  - @workflow/nitro@4.0.1-beta.15
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/errors@4.0.1-beta.5
+  - @workflow/sveltekit@4.0.0-beta.9
+  - @workflow/nuxt@4.0.1-beta.4
+
+## 4.0.1-beta.14
+
+### Patch Changes
+
+- b97b6bf: Lock all dependencies in our packages
+- 6419962: Update readme
+- 9335026: stub `workflow/api` in a workflow context with functions that fail immediately, so they can be referenced in workflow-related code but not invoked
+- Updated dependencies [945a946]
+- Updated dependencies [945a946]
+- Updated dependencies [5eb588a]
+- Updated dependencies [00b0bb9]
+- Updated dependencies [85ce8e0]
+- Updated dependencies [b97b6bf]
+- Updated dependencies [00b0bb9]
+- Updated dependencies [f8e5d10]
+- Updated dependencies [6be03f3]
+- Updated dependencies [f07b2da]
+  - @workflow/nitro@4.0.1-beta.14
+  - @workflow/sveltekit@4.0.0-beta.8
+  - @workflow/core@4.0.1-beta.12
+  - @workflow/errors@4.0.1-beta.5
+  - @workflow/nuxt@4.0.1-beta.3
+  - @workflow/cli@4.0.1-beta.14
+  - @workflow/next@4.0.1-beta.14
+  - @workflow/typescript-plugin@4.0.1-beta.4
+
+## 4.0.1-beta.13
+
+### Patch Changes
+
+- 94d46d4: Refactor `@workflow/next` to dynamically import `@workflow/builders`
+- Updated dependencies [8208b53]
+- Updated dependencies [11469d8]
+- Updated dependencies [aac1b6c]
+- Updated dependencies [00efdfb]
+- Updated dependencies [6373ab5]
+- Updated dependencies [94d46d4]
+  - @workflow/core@4.0.1-beta.11
+  - @workflow/cli@4.0.1-beta.13
+  - @workflow/next@4.0.1-beta.13
+  - @workflow/nitro@4.0.1-beta.13
+  - @workflow/sveltekit@4.0.0-beta.7
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/nuxt@4.0.1-beta.2
+
+## 4.0.1-beta.12
+
+### Patch Changes
+
+- fb8153b: Add Nuxt module
+- Updated dependencies [7013f29]
+- Updated dependencies [a28bc37]
+- Updated dependencies [98c36f1]
+- Updated dependencies [03d076b]
+- Updated dependencies [809e0fe]
+- Updated dependencies [adf0cfe]
+- Updated dependencies [5c0268b]
+- Updated dependencies [fb8153b]
+- Updated dependencies [98c36f1]
+- Updated dependencies [0b3e89e]
+- Updated dependencies [7a47eb8]
+  - @workflow/core@4.0.1-beta.10
+  - @workflow/sveltekit@4.0.0-beta.6
+  - @workflow/nuxt@4.0.1-beta.7
+  - @workflow/nitro@4.0.1-beta.12
+  - @workflow/errors@4.0.1-beta.4
+  - @workflow/cli@4.0.1-beta.12
+  - @workflow/next@4.0.1-beta.12
+  - @workflow/typescript-plugin@4.0.1-beta.4
+
+## 4.0.1-beta.11
+
+### Patch Changes
+
+- Updated dependencies [355cede]
+- Updated dependencies [9f56434]
+  - @workflow/sveltekit@4.0.0-beta.5
+  - @workflow/core@4.0.1-beta.9
+  - @workflow/cli@4.0.1-beta.11
+  - @workflow/next@4.0.1-beta.11
+  - @workflow/nitro@4.0.1-beta.11
+  - @workflow/typescript-plugin@4.0.1-beta.4
+
+## 4.0.1-beta.10
+
+### Patch Changes
+
+- Updated dependencies [03faac1]
+- Updated dependencies [d71da4a]
+  - @workflow/cli@4.0.1-beta.10
+  - @workflow/next@4.0.1-beta.10
+  - @workflow/nitro@4.0.1-beta.10
+  - @workflow/sveltekit@4.0.0-beta.4
+
+## 4.0.1-beta.9
+
+### Patch Changes
+
+- 8a24093: Change rollup export path
+- Updated dependencies [4a821fc]
+- Updated dependencies [8a24093]
+  - @workflow/cli@4.0.1-beta.9
+  - @workflow/core@4.0.1-beta.8
+  - @workflow/next@4.0.1-beta.9
+  - @workflow/nitro@4.0.1-beta.9
+  - @workflow/sveltekit@4.0.0-beta.3
+  - @workflow/typescript-plugin@4.0.1-beta.4
+
+## 4.0.1-beta.8
+
+### Patch Changes
+
+- 05714f7: Add sveltekit workflow integration
+- f563585: Export WorkflowReadableStreamOptions from workflow/api
+- Updated dependencies [a09a3ea]
+- Updated dependencies [ebee7f5]
+- Updated dependencies [652485a]
+- Updated dependencies [4585222]
+- Updated dependencies [10bfd4a]
+- Updated dependencies [5dfa4eb]
+- Updated dependencies [05714f7]
+- Updated dependencies [2363e47]
+- Updated dependencies [bf54a7b]
+  - @workflow/cli@4.0.1-beta.8
+  - @workflow/nitro@4.0.1-beta.8
+  - @workflow/next@4.0.1-beta.8
+  - @workflow/sveltekit@4.0.0-beta.2
+  - @workflow/core@4.0.1-beta.7
+  - @workflow/typescript-plugin@4.0.1-beta.4
+
+## 4.0.1-beta.7
+
+### Patch Changes
+
+- f973954: Update license to Apache 2.0
+- fcadd7b: Fix TypeScript LSP plugin for Node.js v20
+- Updated dependencies [10309c3]
+- Updated dependencies [5078925]
+- Updated dependencies [f973954]
+- Updated dependencies [a3326a2]
+- Updated dependencies [fcadd7b]
+  - @workflow/core@4.0.1-beta.6
+  - @workflow/typescript-plugin@4.0.1-beta.4
+  - @workflow/errors@4.0.1-beta.3
+  - @workflow/nitro@4.0.1-beta.7
+  - @workflow/next@4.0.1-beta.7
+  - @workflow/cli@4.0.1-beta.7
+
+## 4.0.1-beta.6
+
+### Patch Changes
+
+- 70be894: Implement `sleep()` natively into the workflow runtime
+- Updated dependencies [796fafd]
+- Updated dependencies [796fafd]
+- Updated dependencies [70be894]
+- Updated dependencies [20d51f0]
+  - @workflow/core@4.0.1-beta.5
+  - @workflow/errors@4.0.1-beta.2
+  - @workflow/cli@4.0.1-beta.6
+  - @workflow/next@4.0.1-beta.6
+  - @workflow/nitro@4.0.1-beta.6
+  - @workflow/typescript-plugin@4.0.1-beta.3
+
+## 4.0.1-beta.5
+
+### Patch Changes
+
+- Updated dependencies [6504e42]
+- Updated dependencies [0f845af]
+- Updated dependencies [f7862b7]
+- Updated dependencies [f2b1619]
+- Updated dependencies [08ed58b]
+- Updated dependencies [99b4727]
+  - @workflow/core@4.0.1-beta.4
+  - @workflow/cli@4.0.1-beta.5
+  - @workflow/next@4.0.1-beta.5
+  - @workflow/nitro@4.0.1-beta.5
+  - @workflow/typescript-plugin@4.0.1-beta.3
+
+## 4.0.1-beta.4
+
+### Patch Changes
+
+- Updated dependencies [66332f2]
+- Updated dependencies [dbf2207]
+- Updated dependencies [e20b4ff]
+  - @workflow/cli@4.0.1-beta.4
+  - @workflow/typescript-plugin@4.0.1-beta.2
+  - @workflow/next@4.0.1-beta.4
+  - @workflow/nitro@4.0.1-beta.4
+
+## 4.0.1-beta.3
+
+### Patch Changes
+
+- 7dad974: README fixes
+- Updated dependencies [dfdb280]
+- Updated dependencies [57419e5]
+- Updated dependencies [d3a4ed3]
+  - @workflow/cli@4.0.1-beta.3
+  - @workflow/core@4.0.1-beta.3
+  - @workflow/next@4.0.1-beta.3
+  - @workflow/nitro@4.0.1-beta.3
+  - @workflow/typescript-plugin@4.0.1-beta.1
+
+## 4.0.1-beta.2
+
+### Patch Changes
+
+- Updated dependencies [854feb4]
+- Updated dependencies [f5f171f]
+- Updated dependencies [f1c6bc5]
+  - @workflow/core@4.0.1-beta.2
+  - @workflow/cli@4.0.1-beta.2
+  - @workflow/next@4.0.1-beta.2
+  - @workflow/nitro@4.0.1-beta.2
+  - @workflow/typescript-plugin@4.0.1-beta.1
+
+## 4.0.1-beta.1
+
+### Patch Changes
+
+- 1408293: Add "description" field to `package.json` file
+- cea8530: Add cecilio to README
+- e46294f: Add "license" and "repository" fields to `package.json` file
+- Updated dependencies [57ebfcb]
+- Updated dependencies [57ebfcb]
+- Updated dependencies [1408293]
+- Updated dependencies [8196cd9]
+- Updated dependencies [093294e]
+- Updated dependencies [8422a32]
+- Updated dependencies [e46294f]
+  - @workflow/cli@4.0.1-beta.1
+  - @workflow/core@4.0.1-beta.1
+  - @workflow/typescript-plugin@4.0.1-beta.1
+  - @workflow/errors@4.0.1-beta.1
+  - @workflow/next@4.0.1-beta.1
+  - @workflow/nitro@4.0.1-beta.1
+
+## 4.0.1-beta.0
+
+### Patch Changes
+
+- fcf63d0: Initial publish
+- Updated dependencies [fcf63d0]
+  - @workflow/typescript-plugin@4.0.1-beta.0
+  - @workflow/errors@4.0.1-beta.0
+  - @workflow/core@4.0.1-beta.0
+  - @workflow/next@4.0.1-beta.0
+  - @workflow/cli@4.0.1-beta.0
